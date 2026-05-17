@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cinematic Content Studio v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --deep: #0d0d0d;
+    --card: #111111;
+    --border: #222222;
+    --gold: #c9a96e;
+    --gold-light: #e8c98a;
+    --white: #f0ece4;
+    --muted: #777770;
+    --green: #4a9e6e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 40px 56px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 56px;
+    width: 80px; height: 1px;
+    background: var(--gold);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 12px; font-weight: 400;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .logo span {
+    display: block;
+    font-size: 26px; letter-spacing: 0.12em;
+    font-weight: 300; color: var(--white);
+    line-height: 1; margin-top: 4px;
+  }
+  .logo small {
+    display: block;
+    font-size: 9px; letter-spacing: 0.3em;
+    color: var(--muted); margin-top: 6px;
+    font-family: 'Montserrat', sans-serif;
+  }
+  .header-right {
+    text-align: right;
+    font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    min-height: calc(100vh - 115px);
+  }
+
+  /* ── LEFT PANEL ── */
+  .controls {
+    border-right: 1px solid var(--border);
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    overflow-y: auto;
+  }
+
+  .sec-label {
+    font-size: 9px;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sec-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .ctrl { display: flex; flex-direction: column; gap: 7px; }
+
+  label {
+    font-size: 9px; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  select, input, textarea {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300; font-size: 12px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.3s;
+    appearance: none; -webkit-appearance: none;
+    width: 100%;
+  }
+  select:focus, input:focus, textarea:focus { border-color: var(--gold); }
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23c9a96e' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 32px;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+  /* pill grids */
+  .pill-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .pill-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; }
+
+  .pill {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 9px; letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 9px 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .pill.active { border-color: var(--gold); color: var(--gold); background: rgba(201,169,110,0.05); }
+
+  .btn-gen {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 400; font-size: 9px;
+    letter-spacing: 0.4em; text-transform: uppercase;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative; overflow: hidden;
+    width: 100%;
+  }
+  .btn-gen::before {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.3s ease; z-index: -1;
+  }
+  .btn-gen:hover { color: var(--black); }
+  .btn-gen:hover::before { transform: translateX(0); }
+  .btn-gen:disabled { opacity: 0.4; cursor: not-allowed; color: var(--gold) !important; }
+  .btn-gen:disabled::before { transform: translateX(-101%) !important; }
+
+  /* ── RIGHT PANEL ── */
+  .output { padding: 32px 48px; display: flex; flex-direction: column; }
+
+  .tabs {
+    display: flex; gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .tab {
+    font-size: 9px; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--muted);
+    padding: 14px 20px; cursor: pointer;
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px; transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* content cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 30px; margin-bottom: 18px;
+    position: relative;
+    animation: fadeUp 0.5s ease forwards;
+    opacity: 0;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0;
+    width: 2px; height: 0;
+    background: var(--gold);
+    transition: height 0.4s ease 0.15s;
+  }
+  .card.loaded::before { height: 100%; }
+
+  .card-label {
+    font-size: 9px; letter-spacing: 0.4em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 18px;
+  }
+  .card-label span {
+    color: var(--muted); margin-left: 12px;
+    font-size: 8px; letter-spacing: 0.2em;
+  }
+  .card-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px; font-weight: 300;
+    line-height: 1.85; color: var(--white);
+    white-space: pre-wrap;
+  }
+  .card-actions {
+    display: flex; gap: 10px;
+    margin-top: 20px; padding-top: 18px;
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 8px; letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 9px 16px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-sm:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-sm.copied { border-color: var(--green); color: var(--green); }
+
+  /* beat timeline */
+  .timeline {
+    display: flex; gap: 0;
+    margin: 18px 0 6px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .beat {
+    flex: 1; padding: 8px 6px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    font-size: 8px; letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .beat:last-child { border-right: none; }
+  .beat strong {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 14px; font-weight: 300;
+    color: var(--gold); margin-bottom: 2px;
+  }
+
+  /* hashtag tiers */
+  .hashtag-section { margin-bottom: 14px; }
+  .hashtag-tier-label {
+    font-size: 8px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .hashtags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .hashtag {
+    font-size: 11px; color: var(--gold);
+    opacity: 0.75; cursor: pointer;
+    transition: opacity 0.2s;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .hashtag:hover { opacity: 1; }
+
+  /* repurpose grid */
+  .repurpose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .repurpose-card {
+    background: rgba(201,169,110,0.03);
+    border: 1px solid var(--border);
+    padding: 18px;
+  }
+  .repurpose-platform {
+    font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 10px;
+  }
+  .repurpose-text {
+    font-size: 12px; line-height: 1.7; color: var(--white);
+    white-space: pre-wrap;
+  }
+
+  /* empty state */
+  .empty {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 380px; text-align: center;
+  }
+  .empty-ring {
+    width: 56px; height: 56px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .empty-ring::before { content: '▶'; font-size: 16px; color: var(--gold); opacity: 0.5; margin-left: 3px; }
+  .empty-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px; font-weight: 300;
+    font-style: italic; color: var(--white);
+    margin-bottom: 8px;
+  }
+  .empty-sub { font-size: 10px; letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase; }
+
+  /* loading */
+  .dots { display: flex; gap: 6px; justify-content: center; align-items: center; height: 80px; }
+  .dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; animation: pulse 1.4s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse {
+    0%,80%,100% { opacity: 0.2; transform: scale(0.8); }
+    40% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ── STYLE GUIDE TAB ── */
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 28px; }
+  .tip { background: var(--card); border: 1px solid var(--border); padding: 22px; }
+  .tip-n { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: var(--border); line-height: 1; margin-bottom: 10px; }
+  .tip-t { font-size: 9px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .tip-d { font-size: 11px; line-height: 1.7; color: var(--muted); }
+
+  /* ── SHOOT CHECKLIST TAB ── */
+  .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .checklist-section { background: var(--card); border: 1px solid var(--border); padding: 24px; }
+  .cs-title {
+    font-size: 9px; letter-spacing: 0.35em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 16px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .check-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 9px 0; border-bottom: 1px solid rgba(34,34,34,0.6);
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item.done { opacity: 0.35; }
+  .check-box {
+    width: 14px; height: 14px; flex-shrink: 0;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px; transition: all 0.2s;
+    font-size: 8px; color: var(--gold);
+  }
+  .check-item.done .check-box { border-color: var(--gold); background: rgba(201,169,110,0.1); }
+  .check-text { font-size: 11px; line-height: 1.6; color: var(--white); }
+  .check-sub { font-size: 10px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+  .shot-item {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 28px 1fr; gap: 14px;
+  }
+  .shot-item:last-child { border-bottom: none; }
+  .shot-n { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 300; color: var(--border); }
+  .shot-type { font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .shot-desc { font-size: 11px; line-height: 1.6; color: var(--white); }
+
+  .reset-btn {
+    font-size: 9px; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted);
+    cursor: pointer; border: none; background: none;
+    padding: 0; transition: color 0.2s; margin-left: auto;
+  }
+  .reset-btn:hover { color: var(--gold); }
+
+  /* algorithm note */
+  .algo-note {
+    background: rgba(201,169,110,0.04);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .algo-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .algo-text { font-size: 11px; line-height: 1.7; color: var(--muted); }
+  .algo-text strong { color: var(--gold); font-weight: 400; }
+
+  @media (max-width: 900px) {
+    .main { grid-template-columns: 1fr; }
+    header { padding: 28px; }
+    .controls { border-right: none; border-bottom: 1px solid var(--border); }
+    .output { padding: 28px; }
+    .tips-grid, .checklist-grid, .repurpose-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    Cinematic Content Studio
+    <span>Jose Oliveira Style</span>
+    <small>v2 — Phone-First Edition</small>
+  </div>
+  <div class="header-right">Luxury Film<br>Content Generator</div>
+</header>
+
+<div class="main">
+
+  <!-- ── LEFT CONTROLS ── -->
+  <div class="controls">
+
+    <div>
+      <div class="sec-label">Format</div>
+      <div class="ctrl">
+        <label>Content Type</label>
+        <select id="format">
+          <option value="reel">Instagram Reel (Script + Timing)</option>
+          <option value="caption">Feed Post Captions</option>
+          <option value="story">Story Series (5-Part)</option>
+          <option value="shotlist">Phone Shot List</option>
+          <option value="hook">Hook Lines</option>
+          <option value="repurpose">Repurpose One Shoot</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="reelLengthWrap">
+      <div class="sec-label">Reel Length</div>
+      <div class="pill-grid-3">
+        <button class="pill" data-len="7" onclick="setPill(this,'len')">7s<br><span style="font-size:7px">viral loop</span></button>
+        <button class="pill" data-len="15" onclick="setPill(this,'len')">15s<br><span style="font-size:7px">discovery</span></button>
+        <button class="pill active" data-len="30" onclick="setPill(this,'len')">30s<br><span style="font-size:7px">standard</span></button>
+        <button class="pill" data-len="45" onclick="setPill(this,'len')">45s<br><span style="font-size:7px">storytell</span></button>
+        <button class="pill" data-len="60" onclick="setPill(this,'len')">60s<br><span style="font-size:7px">editorial</span></button>
+        <button class="pill" data-len="90" onclick="setPill(this,'len')">90s<br><span style="font-size:7px">cinematic</span></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">Subject</div>
+      <div class="ctrl">
+        <label>Property / Project</label>
+        <select id="subject">
+          <option value="luxury_home">Luxury Residential Home</option>
+          <option value="penthouse">Penthouse / High-Rise</option>
+          <option value="new_development">New Development Project</option>
+          <option value="hotel">Boutique Hotel / Hospitality</option>
+          <option value="architecture">Architecture Showcase</option>
+          <option value="lifestyle">Lifestyle / Personal Brand</option>
+          <option value="behind_scenes">Behind the Scenes</option>
+          <option value="real_estate_agent">RE Agent Personal Brand</option>
+        </select>
+      </div>
+      <div class="ctrl" style="margin-top:10px">
+        <label>Specific Details</label>
+        <textarea id="details" placeholder="e.g. oceanfront 6-bed villa in Malibu, infinity pool, sunset views, listing at $8.5M…"></textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-label">Tone</div>
+      <div class="pill-grid-2">
+        <button class="pill active" data-tone="cinematic" onclick="setPill(this,'tone')">Cinematic</button>
+        <button class="pill" data-tone="editorial" onclick="setPill(this,'tone')">Editorial</button>
+        <button class="pill" data-tone="aspirational" onclick="setPill(this,'tone')">Aspirational</button>
+        <button class="pill" data-tone="intimate" onclick="setPill(this,'tone')">Intimate</button>
+        <button class="pill" data-tone="bold" onclick="setPill(this,'tone')">Bold</button>
+        <button class="pill" data-tone="poetic" onclick="setPill(this,'tone')">Poetic</button>
+      </div>
+    </div>
+
+    <div id="ctaWrap">
+      <div class="sec-label">Call to Action</div>
+      <div class="pill-grid-2">
+        <button class="pill active" data-cta="dm" onclick="setPill(this,'cta')">DM for Details</button>
+        <button class="pill" data-cta="linkinbio" onclick="setPill(this,'cta')">Link in Bio</button>
+        <button class="pill" data-cta="save" onclick="setPill(this,'cta')">Save This</button>
+        <button class="pill" data-cta="comment" onclick="setPill(this,'cta')">Comment Below</button>
+        <button class="pill" data-cta="share" onclick="setPill(this,'cta')">Share With…</button>
+        <button class="pill" data-cta="none" onclick="setPill(this,'cta')">No CTA</button>
+      </div>
+    </div>
+
+    <div>
+      <button class="btn-gen" id="genBtn" onclick="generate()">Generate Content</button>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT OUTPUT ── -->
+  <div class="output">
+
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('content')">Content</div>
+      <div class="tab" onclick="switchTab('checklist')">Shoot Checklist</div>
+      <div class="tab" onclick="switchTab('guide')">Style Guide</div>
+    </div>
+
+    <!-- CONTENT TAB -->
+    <div class="tab-content active" id="tab-content">
+      <div id="outputArea">
+        <div class="empty">
+          <div class="empty-ring"></div>
+          <div class="empty-title">Ready to create</div>
+          <div class="empty-sub">Configure & generate</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHOOT CHECKLIST TAB -->
+    <div class="tab-content" id="tab-checklist">
+
+      <div class="algo-note">
+        <div class="algo-icon">📱</div>
+        <div class="algo-text">
+          <strong>Phone-first workflow.</strong> Everything below assumes you're shooting on an iPhone or Android with a gimbal. Check items off as you go — they persist in your session.
+        </div>
+      </div>
+
+      <div class="checklist-grid">
+
+        <div class="checklist-section">
+          <div class="cs-title" style="display:flex;align-items:center;">
+            Pre-Shoot Setup
+            <button class="reset-btn" onclick="resetSection('pre')">Reset</button>
+          </div>
+          <div id="pre">
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Check golden hour time for your location</div><div class="check-sub">Use the "Magic Hour" app — shoot within 45 min of sunrise or sunset</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Charge gimbal + phone fully</div><div class="check-sub">DJI OM / Hohem iSteady — 20 min warm-up before shoot</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Set phone to 4K 60fps</div><div class="check-sub">You'll slow to 50% in edit for cinematic motion</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Enable LOG / flat color profile</div><div class="check-sub">iPhone: ProRes Log. Android: Pro mode, flat picture profile</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Lock exposure manually</div><div class="check-sub">Prevents flickering when moving through light/shadow</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Clean all lenses (phone + clip-on)</div><div class="check-sub">Fingerprints kill sharpness — use a microfibre cloth</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Set gimbal to Follow mode, calibrate</div><div class="check-sub">Pan-follow only — not all-axis follow (too floaty)</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Scout the space first — no camera</div><div class="check-sub">Walk every room. Find the light. Find the angles. Then shoot.</div></div></div>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="cs-title" style="display:flex;align-items:center;">
+            Lighting Setup
+            <button class="reset-btn" onclick="resetSection('lighting')">Reset</button>
+          </div>
+          <div id="lighting">
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Turn off ALL overhead/ceiling lights</div><div class="check-sub">Overhead light = flat, cheap. Use lamps + natural light only</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Turn on all practical lamps</div><div class="check-sub">Table lamps, floor lamps — warm bulbs only (2700K–3000K)</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Open blinds for window light, close others</div><div class="check-sub">One directional light source = cinematic. Multiple = flat</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Place LED panel as window fill if needed</div><div class="check-sub">Set to 3200K warm. Bounce off wall — never point directly</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Check for green/mixed light (TV screens, etc.)</div><div class="check-sub">Turn off any screens or fluorescent sources in frame</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Silhouette test: expose for the window</div><div class="check-sub">Subject in front of window = intentional cinematic silhouette</div></div></div>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="cs-title" style="display:flex;align-items:center;">
+            The 5 Core Shots
+            <button class="reset-btn" onclick="resetSection('shots')">Reset</button>
+          </div>
+          <div id="shots">
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">① Slow push-in hero shot</div><div class="check-sub">Walk VERY slowly toward door, pool, or fireplace. 8–10 sec clip.</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">② Detail-to-room reveal pan</div><div class="check-sub">Start tight on texture (handle, tile, faucet) → pan wide to room</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">③ Walk-through follow shot</div><div class="check-sub">Follow someone from behind walking through a doorway or hallway</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">④ Static hero wide — perfectly level</div><div class="check-sub">Phone on surface or mini tripod. No movement. 6–8 sec hold.</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">⑤ High-angle descending push</div><div class="check-sub">Hold phone overhead, push slowly downward toward a feature</div></div></div>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="cs-title" style="display:flex;align-items:center;">
+            Edit Checklist
+            <button class="reset-btn" onclick="resetSection('edit')">Reset</button>
+          </div>
+          <div id="edit">
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Slow clips to 50% (shot at 60fps)</div><div class="check-sub">CapCut: speed → 0.5x. This is the single biggest cinematic upgrade</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Add 2.39:1 letterbox bars</div><div class="check-sub">CapCut: Canvas → Cinematic. Or overlay a black bars PNG</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Apply warm film LUT</div><div class="check-sub">Search "Kodak 5219" or "Cinematic Warm" in CapCut filters</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Lift blacks slightly (shadow lift)</div><div class="check-sub">Brightness/contrast: lift shadows to ~10–15. Avoid pure black</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Pull saturation back 10–15%</div><div class="check-sub">Oversaturated = amateur. Muted film tones = luxury</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Layer music + ambient audio</div><div class="check-sub">Cinematic score underneath, natural room sound mixed in lightly</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Sync cuts to music beat drops</div><div class="check-sub">Every cut should land on or just before a musical moment</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Add minimal serif text at end only</div><div class="check-sub">Address, price, or @handle. Thin weight. Small size. 2–3 sec hold.</div></div></div>
+            <div class="check-item" onclick="toggle(this)"><div class="check-box"></div><div><div class="check-text">Export at max quality, no IG compression</div><div class="check-sub">Upload via desktop or use IG's "High Quality Upload" in settings</div></div></div>
+          </div>
+        </div>
+
+      </div><!-- /checklist-grid -->
+
+      <!-- Phone gear quick ref -->
+      <div style="margin-top: 20px; background: var(--card); border: 1px solid var(--border); padding: 24px;">
+        <div class="cs-title">Recommended Phone Gear</div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 4px;">
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Stabilization</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">DJI OM 6 or Hohem iSteady M6 Pro<br><span style="color:var(--muted);">~$80–120 · biggest single upgrade</span></div>
+          </div>
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Lens</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">Moment Anamorphic 1.33x<br><span style="color:var(--muted);">~$100 · cinematic flares + widescreen</span></div>
+          </div>
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Light</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">Bi-color LED panel (any brand)<br><span style="color:var(--muted);">~$30–50 · for interior fill</span></div>
+          </div>
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Edit (Free)</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">CapCut<br><span style="color:var(--muted);">LUTs, letterbox, beat sync, slow-mo</span></div>
+          </div>
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Edit (Pro)</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">LumaFusion (iOS)<br><span style="color:var(--muted);">~$30 one-time · desktop-level control</span></div>
+          </div>
+          <div>
+            <div style="font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Music</div>
+            <div style="font-size:11px;line-height:1.7;color:var(--white);">Epidemic Sound / Artlist<br><span style="color:var(--muted);">Licensed cinematic scores for IG</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-checklist -->
+
+    <!-- STYLE GUIDE TAB -->
+    <div class="tab-content" id="tab-guide">
+      <div style="margin-bottom:28px;">
+        <div class="sec-label">Jose Oliveira's Visual Language</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;line-height:1.9;color:var(--white);font-weight:300;font-style:italic;">
+          "Every frame should feel like a still from a film — purposeful light, deliberate movement, and a story that earns your attention."
+        </div>
+      </div>
+      <div class="tips-grid">
+        <div class="tip"><div class="tip-n">01</div><div class="tip-t">Golden Hour Always</div><div class="tip-d">Shoot within 45 min of sunrise or sunset. Let warm directional light skim across surfaces. Avoid flat midday light.</div></div>
+        <div class="tip"><div class="tip-n">02</div><div class="tip-t">Slow, Intentional Movement</div><div class="tip-d">Push in slow. Pull back slow. Gimbal only. Let architecture breathe — never rush a reveal. Slow-motion everything.</div></div>
+        <div class="tip"><div class="tip-n">03</div><div class="tip-t">Widescreen Letterbox</div><div class="tip-d">Add 2.39:1 black bars to all reels. Signals "film, not vlog." Instantly elevates perceived value of the content.</div></div>
+        <div class="tip"><div class="tip-n">04</div><div class="tip-t">Muted Film-Grade Color</div><div class="tip-d">Lift blacks, pull saturation back, add warmth in shadows. Target Kodak film — rich, never oversaturated.</div></div>
+        <div class="tip"><div class="tip-n">05</div><div class="tip-t">Sound Design Matters</div><div class="tip-d">Cinematic score underneath, natural ambient sound mixed in. Water, wind, footsteps — all add to the experience.</div></div>
+        <div class="tip"><div class="tip-n">06</div><div class="tip-t">Minimal Text</div><div class="tip-d">If text at all: serif, thin weight, small. Let the image work. Address + details at the very end only.</div></div>
+        <div class="tip"><div class="tip-n">07</div><div class="tip-t">4-Beat Story Arc</div><div class="tip-d">Establishing exterior → feature detail → lifestyle moment → emotional close. Every reel follows this arc.</div></div>
+        <div class="tip"><div class="tip-n">08</div><div class="tip-t">Captions as Copy</div><div class="tip-d">Short. Confident. Evocative. Max 2 emojis. First line sells the click. Rest sells the feeling. No padding.</div></div>
+      </div>
+    </div>
+
+  </div><!-- /output -->
+</div><!-- /main -->
+
+<script>
+  const MODEL = 'claude-sonnet-4-20250514';
+  let tone = 'cinematic';
+  let reelLen = '30';
+  let cta = 'dm';
+
+  const subjectLabels = {
+    luxury_home: 'a luxury residential home',
+    penthouse: 'a penthouse or high-rise unit',
+    new_development: 'a new real estate development project',
+    hotel: 'a boutique hotel or luxury hospitality property',
+    architecture: 'an architectural masterpiece',
+    lifestyle: 'a luxury lifestyle or personal brand',
+    behind_scenes: 'behind-the-scenes of a luxury film production shoot',
+    real_estate_agent: "a real estate agent's personal brand"
+  };
+
+  const ctaLabels = {
+    dm: 'DM us for full details or to schedule a private viewing.',
+    linkinbio: 'Full details in the link in bio.',
+    save: 'Save this for later.',
+    comment: 'Drop a 🎬 in the comments if this moved you.',
+    share: 'Share this with someone who needs to see it.',
+    none: ''
+  };
+
+  function setPill(el, group) {
+    document.querySelectorAll(`[data-${group}]`).forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    if (group === 'tone') tone = el.dataset.tone;
+    if (group === 'len') reelLen = el.dataset.len;
+    if (group === 'cta') cta = el.dataset.cta;
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+  }
+
+  // Show/hide reel length based on format
+  document.getElementById('format').addEventListener('change', function() {
+    const show = ['reel','repurpose'].includes(this.value);
+    document.getElementById('reelLengthWrap').style.display = show ? '' : 'none';
+    document.getElementById('ctaWrap').style.display = this.value === 'shotlist' ? 'none' : '';
+  });
+
+  async function generate() {
+    const format = document.getElementById('format').value;
+    const subject = document.getElementById('subject').value;
+    const details = document.getElementById('details').value.trim();
+    const btn = document.getElementById('genBtn');
+    const area = document.getElementById('outputArea');
+
+    // switch to content tab
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelector('.tab[onclick*="content"]').classList.add('active');
+    document.getElementById('tab-content').classList.add('active');
+
+    btn.disabled = true;
+    btn.textContent = 'Generating…';
+    area.innerHTML = `<div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+
+    const ctaLine = ctaLabels[cta];
+    const subLabel = subjectLabels[subject];
+    const detailLine = details ? `Specific property details: ${details}` : '';
+
+    const formatInstructions = {
+      reel: `Write a cinematic voiceover script for a ${reelLen}-second Instagram Reel.
+
+IMPORTANT: Include a BEAT TIMING GUIDE. Break the ${reelLen}s into 4 segments and label what happens at each time marker (e.g. 0-7s: HOOK, 8-20s: ATMOSPHERE, 21-${Math.round(reelLen*0.85)}s: STORY, ${Math.round(reelLen*0.85)}-${reelLen}s: CLOSE).
+
+Then write the actual voiceover script. Mark [PAUSE] where silence serves the moment. Mark [BEAT DROP] where a music hit should land.
+
+End with: ${ctaLine}
+
+Format EXACTLY as:
+BEAT TIMING:
+[timing breakdown]
+
+VOICEOVER SCRIPT:
+[script with pause/beat markers]
+
+CAPTION OPTIONS:
+Option 1 — [mood]: [caption]
+Option 2 — [mood]: [caption]
+Option 3 — [mood]: [caption]
+
+HASHTAGS — TIERED:
+Mega (1M+): [5 tags]
+Mid (100K–1M): [8 tags]
+Niche (<100K): [7 tags]`,
+
+      caption: `Write 3 distinct Instagram captions for a luxury post about ${subLabel}.
+Each max 120 words. Hook first line, storytelling middle, CTA at end: ${ctaLine}
+
+Format:
+CAPTION 1 — [mood label]:
+[caption]
+
+CAPTION 2 — [mood label]:
+[caption]
+
+CAPTION 3 — [mood label]:
+[caption]
+
+HASHTAGS — TIERED:
+Mega (1M+): [5 tags]
+Mid (100K–1M): [8 tags]
+Niche (<100K): [7 tags]`,
+
+      story: `Create a 5-part Instagram Story series for ${subLabel}. Build like a mini film trailer.
+Each story: visual direction + text overlay (max 8 words) + tap/swipe action.
+
+Format:
+STORY 1 — [title]:
+Visual: [direction]
+Text: [overlay]
+Action: [CTA]
+
+[repeat stories 2–5]
+
+End story 5 with: ${ctaLine}`,
+
+      shotlist: `Create a 10-shot phone-specific cinematic shot list for ${subLabel}.
+Each shot assumes iPhone/Android + gimbal. Include:
+- Shot number and name
+- Shot type (wide/medium/close/overhead)
+- Exact camera movement (very specific — e.g. "slow gimbal push from front gate toward front door, 8 steps, 8 seconds")
+- What's in frame
+- Lighting condition + time of day
+- Duration and pace
+
+Also include a "golden bonus shot" at the end that most people miss.`,
+
+      hook: `Write 10 scroll-stopping hook lines for ${reelLen}-second Instagram Reels about ${subLabel}.
+Mix types: question, bold statement, contrast, curiosity, POV, "nobody tells you".
+Each under 12 words. Cinematic and luxury-coded. No clichés.
+After each, write one sentence on WHY it works psychologically.
+
+Format:
+HOOK 1: [hook]
+Why it works: [reason]
+
+[repeat for all 10]`,
+
+      repurpose: `I have footage from ONE shoot of ${subLabel}. 
+Show me exactly how to repurpose it into 5 different pieces of content across platforms.
+Be specific — what clips to use, how to edit differently, what caption angle to take.
+
+Format:
+PLATFORM 1 — INSTAGRAM REEL (${reelLen}s):
+Edit approach: [specific edit instructions]
+Caption angle: [tone + first line]
+CTA: ${ctaLine}
+
+PLATFORM 2 — INSTAGRAM STORY SERIES:
+[directions]
+
+PLATFORM 3 — INSTAGRAM CAROUSEL POST:
+[what stills to pull, caption, slide text]
+
+PLATFORM 4 — TIKTOK VERSION:
+[how to recut, different hook, different vibe]
+
+PLATFORM 5 — LINKEDIN / PROFESSIONAL:
+[reframe for developer/architect audience, professional caption]`
+    };
+
+    const systemPrompt = `You are a luxury real estate and lifestyle content strategist writing in the style of Jose Oliveira Films — a SoCal cinematic filmmaker creating elevated, film-quality content for high-end residential, hospitality, and architecture clients.
+
+Style rules:
+- Cinematic, poetic, evocative — sparse but powerful language
+- Short sentences with rhythm and weight. Each word earns its place.
+- Luxury conveyed through atmosphere and specificity, never adjective-dumping
+- Tone for this piece: ${tone}
+- The feeling of a high-end film trailer or luxury editorial campaign
+- Zero clichés. "Dream home" and "luxury living" are banned unless subverted.
+- Confident, sensory, specific — mention real textures, real light, real feeling`;
+
+    const userPrompt = `Subject: ${subLabel}
+${detailLine}
+
+${formatInstructions[format]}
+
+Write content that belongs on a 100K+ follower luxury feed. Polished. Intentional. Premium.`;
+
+    try {
+      const res = await fetch('/api/claude', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: MODEL,
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: [{ role: 'user', content: userPrompt }]
+        })
+      });
+
+      const data = await res.json();
+      const text = data.content?.[0]?.text || '';
+      renderOutput(text, format);
+
+    } catch (err) {
+      area.innerHTML = `<div class="card" style="border-color:#c0392b;opacity:1">
+        <div class="card-label" style="color:#c0392b;">Connection Error</div>
+        <div class="card-text" style="font-family:'Montserrat',sans-serif;font-size:13px;">Failed to reach the API. Please try again.</div>
+      </div>`;
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Generate Content';
+  }
+
+  function renderOutput(text, format) {
+    const area = document.getElementById('outputArea');
+    let html = '';
+
+    if (format === 'reel') {
+      const timing = extract(text, 'BEAT TIMING:', 'VOICEOVER SCRIPT:');
+      const script = extract(text, 'VOICEOVER SCRIPT:', 'CAPTION OPTIONS:');
+      const captions = extract(text, 'CAPTION OPTIONS:', 'HASHTAGS');
+      const hashtags = extract(text, 'HASHTAGS', null);
+
+      if (timing) {
+        html += buildTimelineCard(timing);
+      }
+      if (script) {
+        html += buildCard('Voiceover Script', script, 0.1);
+      }
+      if (captions) {
+        html += buildCard('Caption Options', captions, 0.2);
+      }
+      if (hashtags) {
+        html += buildHashtagCard(hashtags, 0.3);
+      }
+      if (!timing && !script) html += buildCard('Reel Content', text, 0);
+
+    } else if (format === 'caption') {
+      const captions = extractBefore(text, 'HASHTAGS');
+      const hashtags = extract(text, 'HASHTAGS', null);
+      if (captions) html += buildCard('Caption Options', captions, 0);
+      if (hashtags) html += buildHashtagCard(hashtags, 0.1);
+      if (!captions) html += buildCard('Captions', text, 0);
+
+    } else if (format === 'repurpose') {
+      html += buildRepurposeCard(text);
+
+    } else {
+      html += buildCard(
+        format === 'story' ? 'Story Series' :
+        format === 'shotlist' ? 'Phone Shot List' : 'Hook Lines',
+        text, 0
+      );
+    }
+
+    area.innerHTML = html || buildCard('Generated Content', text, 0);
+    setTimeout(() => document.querySelectorAll('.card').forEach(c => c.classList.add('loaded')), 50);
+  }
+
+  function extract(text, start, end) {
+    const si = text.indexOf(start);
+    if (si === -1) return null;
+    const s = si + start.length;
+    const ei = end ? text.indexOf(end, s) : -1;
+    return (ei === -1 ? text.slice(s) : text.slice(s, ei)).trim();
+  }
+
+  function extractBefore(text, marker) {
+    const i = text.indexOf(marker);
+    return i === -1 ? text.trim() : text.slice(0, i).trim();
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function buildCard(label, content, delay) {
+    const escaped = esc(content);
+    const safeContent = content.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    return `<div class="card" style="animation-delay:${delay}s">
+      <div class="card-label">${label}</div>
+      <div class="card-text">${escaped}</div>
+      <div class="card-actions">
+        <button class="btn-sm" onclick="doCopy(this, \`${safeContent}\`)">Copy</button>
+      </div>
+    </div>`;
+  }
+
+  function buildTimelineCard(timing) {
+    // Parse beat segments
+    const lines = timing.split('\n').filter(l => l.trim());
+    let beatsHtml = '';
+    lines.forEach(line => {
+      const match = line.match(/(\d+[-–]\d+s?)[:\s]+(.+)/i);
+      if (match) {
+        beatsHtml += `<div class="beat"><strong>${match[1]}</strong>${esc(match[2].trim())}</div>`;
+      }
+    });
+
+    const safeContent = timing.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+
+    return `<div class="card" style="animation-delay:0s">
+      <div class="card-label">Beat Timing Guide</div>
+      ${beatsHtml ? `<div class="timeline">${beatsHtml}</div>` : `<div class="card-text">${esc(timing)}</div>`}
+      <div class="card-actions">
+        <button class="btn-sm" onclick="doCopy(this, \`${safeContent}\`)">Copy</button>
+      </div>
+    </div>`;
+  }
+
+  function buildHashtagCard(raw, delay) {
+    const mega = extractHashtagTier(raw, 'Mega');
+    const mid = extractHashtagTier(raw, 'Mid');
+    const niche = extractHashtagTier(raw, 'Niche');
+    const allTags = raw.replace(/Mega[^:]*:|Mid[^:]*:|Niche[^:]*/gi,'').replace(/\n/g,' ');
+    const safeAll = allTags.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+
+    let inner = '';
+    if (mega) inner += `<div class="hashtag-section"><div class="hashtag-tier-label">Mega — 1M+ posts</div><div class="hashtags">${mega.map(h=>`<span class="hashtag">${esc(h)}</span>`).join('')}</div></div>`;
+    if (mid) inner += `<div class="hashtag-section"><div class="hashtag-tier-label">Mid — 100K–1M posts</div><div class="hashtags">${mid.map(h=>`<span class="hashtag">${esc(h)}</span>`).join('')}</div></div>`;
+    if (niche) inner += `<div class="hashtag-section"><div class="hashtag-tier-label">Niche — under 100K posts</div><div class="hashtags">${niche.map(h=>`<span class="hashtag">${esc(h)}</span>`).join('')}</div></div>`;
+    if (!inner) inner = `<div class="card-text">${esc(raw)}</div>`;
+
+    return `<div class="card" style="animation-delay:${delay}s">
+      <div class="card-label">Hashtags — Tiered Strategy</div>
+      ${inner}
+      <div class="card-actions">
+        <button class="btn-sm" onclick="doCopy(this, \`${safeAll}\`)">Copy All Tags</button>
+        <button class="btn-sm" onclick="doCopy(this, \`${niche ? niche.join(' ').replace(/`/g,'\\`').replace(/\$/g,'\\$') : ''}\`)">Copy Niche Only</button>
+      </div>
+    </div>`;
+  }
+
+  function extractHashtagTier(text, tier) {
+    const rx = new RegExp(tier + '[^:]*:([^\\n]+)', 'i');
+    const m = text.match(rx);
+    if (!m) return null;
+    return m[1].trim().split(/\s+/).filter(t => t.startsWith('#'));
+  }
+
+  function buildRepurposeCard(text) {
+    const safeContent = text.replace(/`/g,'\\`').replace(/\$/g,'\\$');
+    return `<div class="card" style="animation-delay:0s">
+      <div class="card-label">Repurpose Strategy <span>One shoot → 5 platforms</span></div>
+      <div class="card-text">${esc(text)}</div>
+      <div class="card-actions">
+        <button class="btn-sm" onclick="doCopy(this, \`${safeContent}\`)">Copy All</button>
+      </div>
+    </div>`;
+  }
+
+  async function doCopy(btn, text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = 'Copied ✓';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    } catch(e) {}
+  }
+
+  // Checklist
+  function toggle(el) {
+    el.classList.toggle('done');
+    el.querySelector('.check-box').textContent = el.classList.contains('done') ? '✓' : '';
+  }
+
+  function resetSection(id) {
+    document.querySelectorAll(`#${id} .check-item`).forEach(item => {
+      item.classList.remove('done');
+      item.querySelector('.check-box').textContent = '';
+    });
+  }
+</script>
+</body>
+</html>
